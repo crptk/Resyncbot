@@ -150,7 +150,7 @@ def setup_resyncmp4(bot: commands.Bot):
                 command_name=interaction.command.name,
                 audio_source=audio_url,
                 usage_type="manual",
-                show_promo=True
+                show_promo=Config.SHOW_PROMO
             )
 
         await job_queue.put(job, interaction.user.id, f"resyncmp4_{interaction.id}")

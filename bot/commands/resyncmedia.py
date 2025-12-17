@@ -180,7 +180,7 @@ def setup_resyncmedia(bot: commands.Bot):
                 audio_source=audio_url,
                 video_source=video_url,
                 usage_type="manual",
-                show_promo=True
+                show_promo=Config.SHOW_PROMO
             )
 
 

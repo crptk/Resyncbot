@@ -118,7 +118,7 @@ def setup_resyncrandomfile(bot: commands.Bot):
                 audio_source="random database track",
                 video_source=video.filename,
                 usage_type="random_resync",
-                show_promo=True
+                show_promo=Config.SHOW_PROMO
             )
 
         # Enqueue job

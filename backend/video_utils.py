@@ -469,7 +469,7 @@ def create_resync_embed(user_id: int, command_name: str, audio_link: str, audio_
     if watermark_failed:
         description += f"\n\n*Note: Couldn't apply watermark due to technical issues, so here's your video without it!*"
     if show_promo:
-        description += f"\n\nPremium has been removed for good, and Resyncbot has now migrated to AWS. Enjoy unlimited resyncs!"
+        description += Config.SHOW_PROMO
     if command_name in manual_commands:
         description += f"\n\nUse /guide for a short guide on how to make the most out of manual resyncing!"
     description += f"\n\nEnjoying ResyncBot? Consider leaving a review [here](https://top.gg/bot/1372406004515475577#reviews) or donating using /donate!"

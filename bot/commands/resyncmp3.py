@@ -154,7 +154,7 @@ def setup_resyncmp3(bot: commands.Bot):
                 command_name=interaction.command.name,
                 audio_source=audio.filename,
                 usage_type="manual",
-                show_promo=True
+                show_promo=Config.SHOW_PROMO
             )
 
         # Enqueue job
