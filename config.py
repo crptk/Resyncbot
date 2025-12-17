@@ -21,7 +21,7 @@ class Config:
     STRIPE_WEBHOOK_SECRET: str = os.getenv("STRIPE_WEBHOOK_SECRET", "")
     STRIPE_PUBLIC_API_KEY: str = os.getenv("STRIPE_PUBLIC_API_KEY", "")
     STRIPE_SECRET_API_KEY: str = os.getenv("STRIPE_SECRET_API_KEY", "")
-    RESYNC_API_SECRET: str = "e2fd48a6f471431ea9e"
+    RESYNC_API_SECRET: str = "secret_here"
 
     # Discord channels
     LOG_CHANNEL_ID: int = int(os.getenv("LOG_CHANNEL_ID", "1400257461142687827"))
