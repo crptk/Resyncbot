@@ -3,7 +3,6 @@
 A powerful Discord bot that allows editors and edit-enjoyers alike to resync edits. What was once done manually in 30 minutes within an editor can now be done in 30 seconds automatically.
 
 
-**[Visit ResyncBot Website](https://www.resyncbot.xyz/)**
 [![ResyncBot Demo](https://img.youtube.com/vi/zV8PnmXrJCs/maxresdefault.jpg)](https://youtu.be/zV8PnmXrJCs?si=TCUyh3CiLv3rNoF2)
 
 ## Features
