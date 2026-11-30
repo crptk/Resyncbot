@@ -10,7 +10,7 @@ from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from backend.api.deps import require_admin_token
-from backend.api.routers import media, progress, webhooks
+from backend.api.routers import compat, media, progress, webhooks
 from backend.db import close_pool, get_connection
 from backend.media.tmp_sweeper import tmp_sweeper_loop
 from backend.performance_monitor import get_performance_stats
@@ -44,6 +44,7 @@ app.add_middleware(
 app.include_router(webhooks.router)
 app.include_router(progress.router)
 app.include_router(media.router)
+app.include_router(compat.router)
 
 
 @app.get("/health", tags=["system"])
