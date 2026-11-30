@@ -136,3 +136,77 @@ def normalize_audio_ffmpeg(
     ]
     subprocess.run(cmd, check=True, capture_output=True, text=True, timeout=timeout)
     return Path(output_path)
+
+
+def build_stream_copy_remux_cmd(
+    video_path: str | Path,
+    audio_path: str | Path,
+    output_path: str | Path,
+    *,
+    audio_offset: float = 0.0,
+    normalize: bool = True,
+    fade_in: float = 0.0,
+    fade_out: float = 0.0,
+    duration: float | None = None,
+    audio_bitrate: str = "192k",
+) -> list[str]:
+    """Build an FFmpeg command that stream-copies video (-c:v copy) and applies audio sync/loudnorm."""
+    af_chain = build_audio_filter_chain(
+        normalize=normalize,
+        fade_in=fade_in,
+        fade_out=fade_out,
+        duration=duration,
+    )
+    cmd = ["ffmpeg", "-y", "-i", str(video_path)]
+    if audio_offset > 0:
+        cmd.extend(["-ss", f"{audio_offset:.3f}"])
+    cmd.extend(
+        [
+            "-i",
+            str(audio_path),
+            "-map",
+            "0:v:0",
+            "-map",
+            "1:a:0",
+            "-c:v",
+            "copy",
+            "-af",
+            af_chain,
+            "-c:a",
+            "aac",
+            "-b:a",
+            audio_bitrate,
+            "-shortest",
+            "-movflags",
+            "+faststart",
+            str(output_path),
+        ]
+    )
+    return cmd
+
+
+def remux_audio_stream_copy(
+    video_path: str | Path,
+    audio_path: str | Path,
+    output_path: str | Path,
+    *,
+    audio_offset: float = 0.0,
+    normalize: bool = True,
+    fade_in: float = 0.0,
+    fade_out: float = 0.0,
+    duration: float | None = None,
+    timeout: int = 120,
+) -> Path:
+    """Fast CPU remux: copies video stream untouched and encodes normalized audio."""
+    cmd = build_stream_copy_remux_cmd(
+        video_path,
+        audio_path,
+        output_path,
+        audio_offset=audio_offset,
+        normalize=normalize,
+        fade_in=fade_in,
+        fade_out=fade_out,
+        duration=duration,
+    )
+    subprocess.run(cmd, check=True, capture_output=True, text=True, timeout=timeout)
+    return Path(output_path)

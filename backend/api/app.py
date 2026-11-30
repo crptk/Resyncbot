@@ -10,15 +10,21 @@ from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from backend.api.deps import require_admin_token
-from backend.api.routers import progress, webhooks
+from backend.api.routers import media, progress, webhooks
 from backend.db import close_pool, get_connection
+from backend.media.tmp_sweeper import tmp_sweeper_loop
 from backend.performance_monitor import get_performance_stats
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
-    yield
-    close_pool()
+    sweeper_task = asyncio.create_task(tmp_sweeper_loop())
+    try:
+        yield
+    finally:
+        sweeper_task.cancel()
+        await asyncio.gather(sweeper_task, return_exceptions=True)
+        close_pool()
 
 
 app = FastAPI(
@@ -37,6 +43,7 @@ app.add_middleware(
 
 app.include_router(webhooks.router)
 app.include_router(progress.router)
+app.include_router(media.router)
 
 
 @app.get("/health", tags=["system"])
