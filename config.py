@@ -38,6 +38,7 @@ class Settings(BaseSettings):
 
     # External services
     DATABASE_URL: str = ""
+    REDIS_URL: str = ""
     SPOTIFY_CLIENT_ID: str = ""
     SPOTIFY_CLIENT_SECRET: str = ""
     STRIPE_WEBHOOK_SECRET: str = ""
