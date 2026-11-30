@@ -26,7 +26,7 @@ async def stream_upload_to_path(
                 total += len(chunk)
                 if total > limit:
                     raise HTTPException(
-                        status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                        status_code=status.HTTP_413_CONTENT_TOO_LARGE,
                         detail=f"File exceeds maximum size of {limit // (1024 * 1024)}MB",
                     )
                 out.write(chunk)
