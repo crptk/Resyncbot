@@ -1,13 +1,14 @@
-import psycopg2
+from backend.db import get_connection
 from datetime import datetime, timedelta, timezone
 from typing import Tuple, Optional
 from config import Config
 
 class PremiumManager:
     def __init__(self):
-        print("[DEBUG] Connection string:", repr(Config.DATABASE_URL))
         if not Config.DATABASE_URL:
-            raise ValueError("DATABASE_URL is empty or missing!")
+            self._premium_cache = {}
+            self._cache_expiry = {}
+            return
 
         self._premium_cache = {}
         self._cache_expiry = {}
@@ -17,7 +18,7 @@ class PremiumManager:
     def _ensure_cache_table_exists(self):
         """Create the premium_cache_refresh table if it doesn't exist"""
         try:
-            with psycopg2.connect(Config.DATABASE_URL) as conn:
+            with get_connection() as conn:
                 with conn.cursor() as cursor:
                     cursor.execute("""
                         CREATE TABLE IF NOT EXISTS premium_cache_refresh (
@@ -41,7 +42,7 @@ class PremiumManager:
     def _check_cache_refresh_flag(self, user_id: int):
         """Check if premium cache needs to be refreshed for this user"""
         try:
-            with psycopg2.connect(Config.DATABASE_URL) as conn:
+            with get_connection() as conn:
                 with conn.cursor() as cursor:
                     # Check if cache needs refresh for this user
                     cursor.execute("""
@@ -84,7 +85,7 @@ class PremiumManager:
                 return self._premium_cache[user_id]
             
             # Get fresh data from database
-            with psycopg2.connect(Config.DATABASE_URL) as conn:
+            with get_connection() as conn:
                 with conn.cursor() as cursor:
                     cursor.execute("""
                         SELECT is_premium, premium_expires_at FROM user_subscriptions
@@ -147,7 +148,7 @@ class PremiumManager:
         try:
             now = datetime.now(timezone.utc)
 
-            with psycopg2.connect(Config.DATABASE_URL) as conn:
+            with get_connection() as conn:
                 with conn.cursor() as cursor:
                     cursor.execute("""
                         SELECT used_at FROM user_usage 
@@ -187,7 +188,7 @@ class PremiumManager:
                 yesterday = now - timedelta(days=1)
                 print(f"[DEBUG] Checking usage since: {yesterday}")
 
-                with psycopg2.connect(Config.DATABASE_URL) as conn:
+                with get_connection() as conn:
                     with conn.cursor() as cursor:
                         cursor.execute("""
                             SELECT COUNT(*) FROM user_usage
@@ -215,7 +216,7 @@ class PremiumManager:
     def log_command_usage(self, user_id: int, command_type: str):
         """Log command usage for cooldown tracking"""
         try:
-            with psycopg2.connect(Config.DATABASE_URL) as conn:
+            with get_connection() as conn:
                 with conn.cursor() as cursor:
                     # Use timezone-aware timestamp
                     now = datetime.now(timezone.utc)
@@ -230,7 +231,7 @@ class PremiumManager:
     def set_premium_status(self, user_id: int, is_premium: bool, expires_at: Optional[datetime] = None):
         """Set user premium status"""
         try:
-            with psycopg2.connect(Config.DATABASE_URL) as conn:
+            with get_connection() as conn:
                 with conn.cursor() as cursor:
                     cursor.execute("""
                         INSERT INTO user_subscriptions (user_id, is_premium, premium_expires_at)
@@ -252,14 +253,14 @@ class PremiumManager:
     def get_user_usage_stats(self, user_id: int) -> dict:
         """Get user's current daily usage for display"""
         try:
-            with psycopg2.connect(Config.DATABASE_URL) as conn:
+            with get_connection() as conn:
                 with conn.cursor() as cursor:
                     # Get usage counts for today
                     cursor.execute("""
                         SELECT command_type, COUNT(*) FROM user_usage
                         WHERE user_id = %s AND used_at >= %s
                         GROUP BY command_type
-                    """, (user_id, datetime.now() - timedelta(days=1)))
+                    """, (user_id, datetime.now(timezone.utc) - timedelta(days=1)))
                     
                     usage = dict(cursor.fetchall())
 
@@ -283,7 +284,7 @@ class PremiumManager:
             self._clear_premium_cache(user_id)
             
             # Set database cache refresh flag
-            with psycopg2.connect(Config.DATABASE_URL) as conn:
+            with get_connection() as conn:
                 with conn.cursor() as cursor:
                     cursor.execute("""
                         INSERT INTO premium_cache_refresh (user_id, needs_refresh, updated_at)
@@ -304,7 +305,7 @@ class PremiumManager:
     def admin_delete_user_data(self, user_id: int):
         """Admin function to safely delete user data and clear cache"""
         try:
-            with psycopg2.connect(Config.DATABASE_URL) as conn:
+            with get_connection() as conn:
                 with conn.cursor() as cursor:
                     # Delete user subscription data
                     cursor.execute("DELETE FROM user_subscriptions WHERE user_id = %s", (user_id,))
@@ -327,7 +328,7 @@ class PremiumManager:
             count = 0
             now = datetime.now(timezone.utc)
 
-            with psycopg2.connect(Config.DATABASE_URL) as conn:
+            with get_connection() as conn:
                 with conn.cursor() as cursor:
                     cursor.execute("""
                         SELECT user_id FROM user_subscriptions

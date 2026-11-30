@@ -49,7 +49,7 @@ import logging
 import time
 from discord import app_commands, Interaction, Embed, Color, utils
 from discord.ext import commands
-import psycopg2
+import psycopg
 from config import Config
 from backend.performance_monitor import get_performance_stats
 from backend.recent_usage import get_recent_commands, prune_old_commands 
@@ -76,7 +76,7 @@ def setup_admin_commands(bot: commands.Bot):
         await interaction.response.defer(ephemeral=True)  
         try:            
             # Connect to database
-            conn = psycopg2.connect(Config.DATABASE_URL)
+            conn = psycopg.connect(Config.DATABASE_URL)
             cursor = conn.cursor()
             
             # Clear all usage entries for the user
@@ -119,7 +119,7 @@ def setup_admin_commands(bot: commands.Bot):
         
         try:
             # Connect to database
-            conn = psycopg2.connect(Config.DATABASE_URL)
+            conn = psycopg.connect(Config.DATABASE_URL)
             cursor = conn.cursor()
             
             # Get today's usage
@@ -580,7 +580,7 @@ def setup_admin_commands(bot: commands.Bot):
 
         try:
             # Connect to database
-            conn = psycopg2.connect(Config.DATABASE_URL)
+            conn = psycopg.connect(Config.DATABASE_URL)
             cursor = conn.cursor()
 
             # Calculate cutoff time

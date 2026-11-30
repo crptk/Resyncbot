@@ -67,3 +67,8 @@ railway_full_dump.sql
 
 cookies.txt
 backend/cookies.txt
+# Modern tooling & runtime artifacts
+.venv/
+.pytest_cache/
+.ruff_cache/
+data/bot.lock
