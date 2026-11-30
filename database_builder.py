@@ -48,7 +48,6 @@ playlists = ["playlist-link-1",
 class DatabaseBuilder:
     def __init__(self):
         self.count = 0
-        print("[DEBUG] Connection string:", repr(Config.DATABASE_URL))
         if not Config.DATABASE_URL:
             raise ValueError("DATABASE_URL is empty or missing!")
 
@@ -309,7 +308,6 @@ class DatabaseBuilder:
                 pass
             
             # Reconnect
-            print("[DEBUG] Connection string:", repr(Config.DATABASE_URL))
             if not Config.DATABASE_URL:
                 raise ValueError("DATABASE_URL is empty or missing!")
 
