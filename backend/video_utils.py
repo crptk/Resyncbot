@@ -526,9 +526,9 @@ def format_resync_error(error: str) -> str:
     return error
 
 def save_progress_to_db(session_id: str, message: str):
-    import psycopg2
+    import psycopg
     try:
-        conn = psycopg2.connect(Config.DATABASE_URL)
+        conn = psycopg.connect(Config.DATABASE_URL)
         cur = conn.cursor()
         cur.execute("""
             INSERT INTO progress_updates (session_id, message, updated_at)
@@ -1409,7 +1409,7 @@ def get_video_bpm(video_path):
             os.remove(temp_audio)
 
 def find_matching_tracks(target_bpm, tolerance=5):
-    import psycopg2
+    import psycopg
     
     try:
         # Connect to database
@@ -1417,7 +1417,7 @@ def find_matching_tracks(target_bpm, tolerance=5):
         if not Config.DATABASE_URL:
             raise ValueError("DATABASE_URL is empty or missing!")
 
-        conn = psycopg2.connect(Config.DATABASE_URL)
+        conn = psycopg.connect(Config.DATABASE_URL)
         cursor = conn.cursor()
         
         # Query for matching tracks
@@ -1463,7 +1463,7 @@ def find_matching_tracks(target_bpm, tolerance=5):
         
         return selected_track
         
-    except psycopg2.Error as e:
+    except psycopg.Error as e:
         logger.error(f"Database error: {e}")
         return None
     except Exception as e:

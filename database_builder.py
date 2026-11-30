@@ -2,7 +2,7 @@ import librosa
 import os
 import json
 from yt_dlp import YoutubeDL
-import psycopg2
+import psycopg
 from dotenv import load_dotenv
 load_dotenv()
 from config import Config
@@ -52,7 +52,7 @@ class DatabaseBuilder:
         if not Config.DATABASE_URL:
             raise ValueError("DATABASE_URL is empty or missing!")
 
-        self.conn = psycopg2.connect(Config.DATABASE_URL)
+        self.conn = psycopg.connect(Config.DATABASE_URL)
         self.cursor = self.conn.cursor()
         # client_credentials_manager = SpotifyClientCredentials(
         #     client_id=Config.SPOTIFY_CLIENT_ID,
@@ -158,7 +158,7 @@ class DatabaseBuilder:
                                 self.insertTrack(song_data)
                                 self.count += 1
                                 print(f"Success! Inserted song: {self.count}\n")
-                            except psycopg2.IntegrityError:
+                            except psycopg.IntegrityError:
                                 print(f"Duplicate song {song_name}, skipping...")
                                 self.conn.rollback()
                         except Exception as e:
@@ -246,7 +246,7 @@ class DatabaseBuilder:
                                 self.insertTrack(song_data)
                                 self.count += 1
                                 print(f"Success! Inserted song: {self.count}\n")
-                            except psycopg2.IntegrityError:
+                            except psycopg.IntegrityError:
                                 print(f"Duplicate song {song_name}, skipping...")
                                 self.conn.rollback()
                         except Exception as e:
@@ -301,7 +301,7 @@ class DatabaseBuilder:
             # Test the connection with a simple query
             self.cursor.execute("SELECT 1")
             self.conn.commit()
-        except (psycopg2.OperationalError, psycopg2.InterfaceError):
+        except (psycopg.OperationalError, psycopg.InterfaceError):
             print("Database connection lost, reconnecting...")
             try:
                 self.conn.close()
@@ -313,7 +313,7 @@ class DatabaseBuilder:
             if not Config.DATABASE_URL:
                 raise ValueError("DATABASE_URL is empty or missing!")
 
-            self.conn = psycopg2.connect(Config.DATABASE_URL)
+            self.conn = psycopg.connect(Config.DATABASE_URL)
             self.cursor = self.conn.cursor()
             print("Database reconnection successful!")
 

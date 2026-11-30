@@ -6,7 +6,7 @@ from backend.stripe_handler import stripe_handler
 import logging
 import stripe
 from config import Config
-import psycopg2
+from backend.db import get_connection
 
 logger = logging.getLogger(__name__)
 
@@ -39,7 +39,7 @@ def setup_premium_commands(bot: commands.Bot):
                 
                 # Get subscription details from database
                 try:
-                    with psycopg2.connect(Config.DATABASE_URL) as conn:
+                    with get_connection() as conn:
                         with conn.cursor() as cursor:
                             cursor.execute("""
                                 SELECT premium_expires_at, subscription_type 
@@ -125,7 +125,7 @@ def setup_premium_commands(bot: commands.Bot):
             await interaction.response.defer(ephemeral=True, thinking=True)
             
             # Check current subscription status
-            with psycopg2.connect(Config.DATABASE_URL) as conn:
+            with get_connection() as conn:
                 with conn.cursor() as cursor:
                     cursor.execute("""
                         SELECT is_premium, subscription_type, premium_expires_at, stripe_customer_id
@@ -697,7 +697,7 @@ def setup_limits_command(bot: commands.Bot):
         user_id = interaction.user.id
         
         # Get their Stripe customer ID from your database
-        with psycopg2.connect(Config.DATABASE_URL) as conn:
+        with get_connection() as conn:
             with conn.cursor() as cursor:
                 cursor.execute("SELECT stripe_customer_id FROM user_subscriptions WHERE user_id = %s", (user_id,))
                 result = cursor.fetchone()

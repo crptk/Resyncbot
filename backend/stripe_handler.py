@@ -19,7 +19,7 @@ sys.path.insert(0, str(BACKEND_PATH))
 
 import stripe
 import json
-import psycopg2
+import psycopg
 from datetime import datetime, timezone
 from flask import Flask, request, jsonify
 from config import Config
@@ -38,7 +38,7 @@ class StripeHandler:
         
     def get_db_connection(self):
         """Get database connection"""
-        return psycopg2.connect(Config.DATABASE_URL)
+        return psycopg.connect(Config.DATABASE_URL)
     
     def notify_bot_premium_change(self, discord_user_id: int, is_premium: bool):
         """Notify the bot that a user's premium status has changed"""
