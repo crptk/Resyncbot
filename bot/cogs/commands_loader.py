@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 
+from discord import app_commands
 from discord.ext import commands
 
 from bot.commands.admin_commands import setup_admin_commands
@@ -61,7 +62,32 @@ class CommandsLoaderCog(commands.Cog):
         if Config.PREMIUM_ENABLED:
             setup_premium_commands(self.bot)
 
+        self._enable_user_installs()
         logger.info("Registered slash command modules via CommandsLoaderCog")
+
+    def _enable_user_installs(self) -> None:
+        """Enable discord.py 2.7 User-Installable Apps on all non-admin commands."""
+        admin_names = {
+            "clearusage",
+            "viewusage",
+            "clearallusage",
+            "setpremium",
+            "adminrefresh",
+            "admindelete",
+            "performance",
+            "queuestats",
+            "servers",
+            "cookieupdate",
+            "shout_recent",
+        }
+        installs = app_commands.AppInstallationType(guild=True, user=True)
+        contexts = app_commands.AppCommandContext(guild=True, dm_channel=True, private_channel=True)
+
+        for cmd in self.bot.tree.get_commands():
+            if cmd.name in admin_names:
+                continue
+            cmd.allowed_installs = installs
+            cmd.allowed_contexts = contexts
 
 
 async def setup(bot: commands.Bot) -> None:

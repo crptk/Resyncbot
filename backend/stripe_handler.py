@@ -21,7 +21,10 @@ import stripe
 import json
 import psycopg
 from datetime import datetime, timezone
-from flask import Flask, request, jsonify
+try:
+    from flask import Flask, jsonify, request
+except ImportError:
+    Flask = jsonify = request = None
 from config import Config
 import logging
 
