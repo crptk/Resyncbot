@@ -78,7 +78,7 @@ def handle_command_error(func):
                             elif option['name'] in ['video', 'audio']:
                                 command_data[option['name']] = getattr(option.get('value'), 'filename', 'unknown')
 
-                    await safe_log_command(bot, interaction, func.__name__, command_data, status="fail", error=str(e))
+                    safe_log_command(bot, interaction, func.__name__, command_data, status="fail", error=str(e))
                 except Exception as log_error:
                     logger.warning(f"Failed to log command error: {log_error}")
 
@@ -142,7 +142,7 @@ async def _log_command_error(interaction, command_name: str, error: Exception, e
                 elif option['name'] in ['video', 'audio']:
                     command_data[option['name']] = getattr(option.get('value'), 'filename', 'unknown')
         
-        await safe_log_command(
+        safe_log_command(
             None,
             interaction, 
             command_name, 

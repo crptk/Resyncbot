@@ -1,27 +1,37 @@
-"""
-bot.py
+"""Discord bot subclass with Cog extension loading and clean lifecycle."""
 
-This module initializes the Discord bot instance using the discord.py library,
-configures its command prefix, and sets required intents for operation.
+from __future__ import annotations
 
-Features:
-    - Enables message content and member access intents for proper bot interaction.
-    - Sets up a command-based bot using "/" as the command prefix.
-    - Stores basic metadata such as version and creator information.
-
-Attributes:
-    bot (commands.Bot): The main bot instance configured with necessary intents and command prefix.
-    bot.config (dict): A dictionary containing metadata like version and creator.
-"""
+import logging
 
 import discord
 from discord.ext import commands
 
-intents = discord.Intents.default()
+from backend.db import close_pool
+from backend.resync_queue import start_worker_pool
 
-bot = commands.Bot(command_prefix="/", intents=intents)
+logger = logging.getLogger("ResyncBot")
 
-bot.config = {
-    "version": "1.0.0",
-    "creator": "Crptk"
-}
+
+class ResyncBot(commands.Bot):
+    """Main ResyncBot Discord client."""
+
+    def __init__(self) -> None:
+        intents = discord.Intents.default()
+        super().__init__(command_prefix="/", intents=intents)
+        self.config: dict[str, str] = {
+            "version": "2.0.0",
+            "creator": "Crptk",
+        }
+
+    async def setup_hook(self) -> None:
+        await self.load_extension("bot.cogs.commands_loader")
+        await start_worker_pool()
+        logger.info("ResyncBot setup_hook completed")
+
+    async def close(self) -> None:
+        close_pool()
+        await super().close()
+
+
+bot = ResyncBot()

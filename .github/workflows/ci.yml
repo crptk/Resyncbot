@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main, development]
+  pull_request:
+    branches: [main, development]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install system deps
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg libsndfile1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: uv sync --frozen --python 3.12
+
+      - name: Ruff lint
+        run: uv run ruff check config.py main.py backend/config.py backend/db.py backend/recent_usage.py backend/resync_queue.py backend/api backend/media/audio_sync.py backend/media/cache.py backend/media/tmp_sweeper.py backend/worker.py bot/bot.py bot/events.py bot/server_manager.py bot/cogs bot/ui tests
+
+      - name: Pytest
+        run: uv run pytest -v

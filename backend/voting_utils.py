@@ -1,7 +1,7 @@
 '''
 For top.gg voting, you don't need to do anything with this file.
 '''
-import psycopg2
+from backend.db import get_connection
 from datetime import datetime, timezone, timedelta
 from typing import Optional, Tuple
 from config import Config
@@ -12,14 +12,14 @@ logger = logging.getLogger("VotingSystem")
 class VotingManager:
     def __init__(self):
         if not Config.DATABASE_URL:
-            raise ValueError("DATABASE_URL is required for voting system")
+            return
         
         self._ensure_voting_table_exists()
     
     def _ensure_voting_table_exists(self):
         """Create the user_votes table if it doesn't exist"""
         try:
-            with psycopg2.connect(Config.DATABASE_URL) as conn:
+            with get_connection() as conn:
                 with conn.cursor() as cursor:
                     cursor.execute("""
                         CREATE TABLE IF NOT EXISTS user_votes (
@@ -41,7 +41,7 @@ class VotingManager:
         Returns True if limits were reset, False otherwise.
         """
         try:
-            with psycopg2.connect(Config.DATABASE_URL) as conn:
+            with get_connection() as conn:
                 with conn.cursor() as cursor:
                     now = datetime.now(timezone.utc)
                     today = now.date()
@@ -109,7 +109,7 @@ class VotingManager:
     def can_reset_limits_today(self, user_id: int) -> bool:
         """Check if user can reset their limits today"""
         try:
-            with psycopg2.connect(Config.DATABASE_URL) as conn:
+            with get_connection() as conn:
                 with conn.cursor() as cursor:
                     today = datetime.now(timezone.utc).date()
                     
@@ -138,7 +138,7 @@ class VotingManager:
     def get_user_vote_stats(self, user_id: int) -> dict:
         """Get user's voting statistics"""
         try:
-            with psycopg2.connect(Config.DATABASE_URL) as conn:
+            with get_connection() as conn:
                 with conn.cursor() as cursor:
                     cursor.execute("""
                         SELECT total_votes, last_vote_at, limits_reset_today, last_reset_date
